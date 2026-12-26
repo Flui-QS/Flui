@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import "../../styles"
 
 Text {
@@ -6,15 +7,10 @@ Text {
     color: Theme.textSecondary
     font.family: "JetBrainsMono Nerd Font"
     font.pixelSize: 11
-    text: Qt.formatDate(new Date(), "ddd, MMM d")
+    text: Qt.formatDate(sysClock.date, "ddd, MMM d")
 
-    Timer {
-        interval: 60000
-        running: true
-        repeat: true
-
-        onTriggered: {
-            date.text = Qt.formatDate(new Date(), "ddd, MMM d")
-        }
+    SystemClock {
+        id: sysClock
+        precision: SystemClock.Minutes
     }
 }

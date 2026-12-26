@@ -1,4 +1,5 @@
 import QtQuick
+import "../../services"
 import "."
 
 Item {
@@ -9,9 +10,17 @@ Item {
         QuoteService.ensureToday()
     }
 
+    Connections {
+        target: SleepService
+        function onWokeUp() {
+            QuoteService.ensureToday()
+            GreetingService.refresh()
+        }
+    }
+
     Timer {
         interval: 60 * 1000
-        running: true
+        running: !SleepService.sleeping
         repeat: true
         onTriggered: QuoteService.ensureToday()
     }

@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 import ".."
+import "../../services"
 import "../compositor"
 import "../../config"
 
@@ -78,12 +79,20 @@ Singleton {
         }
     }
 
+    Connections {
+        target: SleepService
+        function onWokeUp() {
+            if (ConfigStore.nightLightSchedule && root.available)
+                root.checkSchedule()
+        }
+    }
+
     // Schedule check timer (runs once a minute, no micro-stepping)
     Timer {
         id: scheduleTimer
         interval: 60000
         repeat: true
-        running: ConfigStore.nightLightSchedule && root.available
+        running: !SleepService.sleeping && ConfigStore.nightLightSchedule && root.available
         triggeredOnStart: true
         onTriggered: root.checkSchedule()
     }

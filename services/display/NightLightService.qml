@@ -67,11 +67,19 @@ Singleton {
         }
     }
 
+    Connections {
+        target: SleepService
+        function onWokeUp() {
+            if (ConfigStore.nightLightSchedule && root.available)
+                root.checkSchedule()
+        }
+    }
+
     Timer {
         id: scheduleTimer
         interval: 60000
         repeat: true
-        running: ConfigStore.nightLightSchedule && root.available
+        running: !SleepService.sleeping && ConfigStore.nightLightSchedule && root.available
         triggeredOnStart: true
         onTriggered: root.checkSchedule()
     }

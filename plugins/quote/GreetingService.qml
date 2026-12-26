@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import "../../services"
 
 import "MotivationUtils.js" as MotivationUtils
 
@@ -55,7 +56,7 @@ Singleton {
 
     Timer {
         interval: 60 * 1000
-        running: true
+        running: !SleepService.sleeping
         repeat: true
 
         onTriggered: root.refresh()

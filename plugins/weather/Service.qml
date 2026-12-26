@@ -19,10 +19,17 @@ Item {
         WeatherService.refresh()
     }
 
+    Connections {
+        target: SleepService
+        function onWokeUp() {
+            WeatherService.refresh()
+        }
+    }
+
     Timer {
         id: pollTimer
         interval: WeatherService.pollIntervalMins * 60 * 1000
-        running: true
+        running: !SleepService.sleeping
         repeat: true
         onTriggered: WeatherService.refresh()
     }

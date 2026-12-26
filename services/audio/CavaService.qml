@@ -18,7 +18,7 @@ Singleton {
     property int viewers: 0
 
     readonly property bool wantRun:
-        ready && MediaService.hasPlayer && MediaService.isPlaying
+        ready && !SleepService.sleeping && MediaService.hasPlayer && MediaService.isPlaying
 
     // Imperative start/stop driven by wantRun so crash-restarts
     // via restartTimer never fight a property binding.

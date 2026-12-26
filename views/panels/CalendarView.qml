@@ -30,6 +30,13 @@ FocusScope {
     property string selectedDateKey: ""
     property var dayDotColors: ({})
 
+    Connections {
+        target: SleepService
+        function onWokeUp() {
+            root.today = new Date()
+        }
+    }
+
     function formatDateKey(year, monthZeroIndexed, day) {
         var m = monthZeroIndexed + 1
         return year + "-" + (m < 10 ? "0" + m : m) + "-" + (day < 10 ? "0" + day : day)

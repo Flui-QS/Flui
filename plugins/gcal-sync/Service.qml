@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../../services"
 import "."
 
 Item {
@@ -50,9 +51,19 @@ Item {
         onTriggered: root.scheduleCheck()
     }
 
+    Connections {
+        target: SleepService
+        function onWokeUp() {
+            root.scheduleCheck()
+            if (GCalService.enabledAccounts.length > 0) {
+                GCalService.fetchEvents()
+            }
+        }
+    }
+
     Timer {
         interval: Math.max(15, GCalService.syncIntervalMins) * 60 * 1000
-        running: GCalService.enabledAccounts.length > 0
+        running: !SleepService.sleeping && GCalService.enabledAccounts.length > 0
         repeat: true
         onTriggered: GCalService.fetchEvents()
     }
@@ -61,7 +72,7 @@ Item {
     Timer {
         id: notifWakeTimer
         interval: 1800000
-        running: GCalService.notificationsEnabled && GCalService.enabledAccounts.length > 0
+        running: !SleepService.sleeping && GCalService.notificationsEnabled && GCalService.enabledAccounts.length > 0
         repeat: true
         onTriggered: root.scheduleCheck()
     }
