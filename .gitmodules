@@ -1,15 +1,15 @@
 [submodule "plugins/gcal-sync"]
 	path = plugins/gcal-sync
-	url = /home/caveman/Code/flui-plugins/gcal-sync
+	url = git@github.com:Flui-QS/flui-gcal.git
 [submodule "plugins/nightlight-curve"]
 	path = plugins/nightlight-curve
-	url = /home/caveman/Code/flui-plugins/nightlight-curve
+	url = git@github.com:Flui-QS/flui-nightlight.git
 [submodule "plugins/opacity-mode"]
 	path = plugins/opacity-mode
-	url = /home/caveman/Code/flui-plugins/opacity-mode
+	url = git@github.com:Flui-QS/flui-opacity.git
 [submodule "plugins/quote"]
 	path = plugins/quote
-	url = /home/caveman/Code/flui-plugins/quote
+	url = git@github.com:Flui-QS/flui-quote.git
 [submodule "plugins/weather"]
 	path = plugins/weather
-	url = /home/caveman/Code/flui-plugins/weather
+	url = git@github.com:Flui-QS/flui-weather.git

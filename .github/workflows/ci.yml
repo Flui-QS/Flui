@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -470,6 +472,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - name: Install Nix
         uses: cachix/install-nix-action@v27
@@ -488,12 +492,12 @@ jobs:
 
       - name: Flake Check & Verification
         run: |
-          nix flake show
-          nix flake check --no-build
+          nix flake show path:.
+          nix flake check --no-build path:.
 
       - name: Build Nixpkgs Package (Flui + flui-helper)
         run: |
-          nix build .#default --print-build-logs
+          nix build path:.#default --print-build-logs
 
       - name: Verify Package Binaries & Structure
         run: |
@@ -588,6 +592,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - name: Test IPC Command Surface Coverage & Plugin Decoupling
         run: |
