@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 import "../../core"
+import ".."
 
 Singleton {
     id: root
@@ -60,9 +61,16 @@ Singleton {
 
     // Relaxed 10s safety poll (was 1s). Mute state is refreshed
     // immediately after every local toggle via refreshTimer.
+    Connections {
+        target: SleepService
+        function onWokeUp() {
+            update()
+        }
+    }
+
     Timer {
         interval: 10000
-        running: true
+        running: !SleepService.sleeping
         repeat: true
         onTriggered: update()
     }

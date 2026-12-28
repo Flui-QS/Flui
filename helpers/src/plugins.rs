@@ -83,21 +83,72 @@ pub fn run(dir_path: Option<String>) {
     }
 }
 
+fn cache_quickshell_dir() -> PathBuf {
+    let cache_base = env::var("XDG_CACHE_HOME")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            let home = env::var("HOME").unwrap_or_else(|_| ".".into());
+            PathBuf::from(home).join(".cache")
+        });
+    cache_base.join("quickshell")
+}
+
+fn load_plugin_dirs_from(filename: &str) -> Vec<PathBuf> {
+    let path = cache_quickshell_dir().join(filename);
+    let Ok(content) = fs::read_to_string(&path) else {
+        return Vec::new();
+    };
+    let Ok(dirs) = serde_json::from_str::<Vec<String>>(&content) else {
+        return Vec::new();
+    };
+    dirs.into_iter()
+        .map(|s| PathBuf::from(s.trim()))
+        .filter(|p| p.is_dir())
+        .collect()
+}
+
 pub fn scan_plugins_dir(dir: &Path) -> Vec<PluginManifest> {
-    let mut list = Vec::new();
+    let mut list: Vec<PluginManifest> = Vec::new();
     if let Ok(entries) = fs::read_dir(dir) {
         for entry in entries.flatten() {
             let p = entry.path();
             if p.is_dir() {
-                let manifest_path = p.join("plugin.json");
-                if manifest_path.exists() {
-                    if let Ok(content) = fs::read_to_string(&manifest_path) {
-                        if let Ok(mut item) = serde_json::from_str::<PluginManifest>(&content) {
-                            let dir_str = p.to_string_lossy().to_string();
-                            item.dir = Some(dir_str.clone());
+                if let Some(item) = load_plugin_dir(&p) {
+                    list.push(item);
+                }
+            }
+        }
+    }
+    // Priority: bundled plugins/ -> hm-plugins.json -> external-plugins.json
+    for registry in ["hm-plugins.json", "external-plugins.json"] {
+        for ext_dir in load_plugin_dirs_from(registry) {
+            if let Some(item) = load_plugin_dir(&ext_dir) {
+                if let Some(pos) = list.iter().position(|existing| existing.id == item.id) {
+                    list[pos] = item;
+                } else {
+                    list.push(item);
+                }
+            }
+        }
+    }
+    list.sort_by(|a, b| a.id.cmp(&b.id));
+    list
+}
 
-                            // Validate and resolve entrypoints
-                            let mut valid = true;
+fn load_plugin_dir(p: &Path) -> Option<PluginManifest> {
+    let manifest_path = p.join("plugin.json");
+    if !manifest_path.exists() {
+        return None;
+    }
+    let content = fs::read_to_string(&manifest_path).ok()?;
+    let mut item = serde_json::from_str::<PluginManifest>(&content).ok()?;
+    let dir_str = p.to_string_lossy().to_string();
+    item.dir = Some(dir_str);
+
+    // Validate and resolve entrypoints
+    let mut valid = true;
                             if let Some(ref entry) = item.entry {
                                 if let Some(ref b) = entry.bar {
                                     let full = p.join(b);
@@ -231,15 +282,7 @@ pub fn scan_plugins_dir(dir: &Path) -> Vec<PluginManifest> {
                             }
 
                             item.is_valid = valid;
-                            list.push(item);
-                        }
-                    }
-                }
-            }
-        }
-    }
-    list.sort_by(|a, b| a.id.cmp(&b.id));
-    list
+    Some(item)
 }
 
 pub fn list_plugins() {

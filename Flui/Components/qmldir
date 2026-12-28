@@ -1,0 +1,2 @@
+module Flui.Components
+ScrollingText 1.0 ../../components/sections/ScrollingText.qml

@@ -212,14 +212,20 @@ Singleton {
         else if (target.indexOf("teams") >= 0)
             patterns = ["teams"]
 
-        var matchExpr = patterns.map(function(p) {
-            return '((.app_id // "" | ascii_downcase | contains("' + p + '")) or (.title // "" | ascii_downcase | contains("' + p + '")))'
-        }).join(" or ")
+        var jqArgs = []
+        var clauses = []
+        for (var i = 0; i < patterns.length; i++) {
+            var key = "p" + i
+            jqArgs.push("--arg", key, patterns[i])
+            clauses.push('((.app_id // "" | ascii_downcase | contains($' + key + ')) or (.title // "" | ascii_downcase | contains($' + key + ')))')
+        }
+        var filter = '.[] | select(' + clauses.join(" or ") + ') | .id'
 
-        focusWindowProcess.command = ["bash", "-c",
-            "win_id=$(niri msg --json windows 2>/dev/null | jq -r '.[] | select(" + matchExpr + ") | .id' | head -n1); " +
-            "if [ -n \"$win_id\" ]; then niri msg action focus-window --id \"$win_id\"; fi"
-        ]
+        focusWindowProcess.command = [
+            "bash", "-c",
+            'win_id=$(niri msg --json windows 2>/dev/null | jq -r "$@" | head -n1); if [ -n "$win_id" ]; then niri msg action focus-window --id "$win_id"; fi',
+            "_"
+        ].concat(jqArgs).concat([filter])
         focusWindowProcess.running = true
     }
 

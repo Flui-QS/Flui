@@ -1,0 +1,3 @@
+module Flui.Core
+singleton IslandController 1.0 ../../core/IslandController.qml
+singleton StatusManager 1.0 ../../core/StatusManager.qml

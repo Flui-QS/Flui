@@ -104,7 +104,7 @@ Singleton {
         if (!json || typeof json !== "object") return
         root._rawJson = json
 
-        if (typeof json.layout === "number") root.layout = Math.max(0, Math.min(2, Math.round(json.layout)))
+        if (typeof json.layout === "number") root.layout = Math.max(0, Math.min(3, Math.round(json.layout)))
         if (typeof json.barEdgePosition === "number") root.barEdgePosition = Math.max(0, Math.min(1, Math.round(json.barEdgePosition)))
         if (json.barCompact !== undefined) root.barCompact = !!json.barCompact
         if (json.autoHideBar !== undefined) root.autoHideBar = !!json.autoHideBar

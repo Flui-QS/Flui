@@ -55,9 +55,16 @@ Singleton {
 
     // 2s is responsive enough for indicator duty without churning
     // a ~200KB dump parse any harder than needed.
+    Connections {
+        target: SleepService
+        function onWokeUp() {
+            root.update()
+        }
+    }
+
     Timer {
         interval: 2000
-        running: true
+        running: !SleepService.sleeping
         repeat: true
         onTriggered: update()
     }

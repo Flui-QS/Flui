@@ -1,0 +1,15 @@
+[submodule "plugins/gcal-sync"]
+	path = plugins/gcal-sync
+	url = /home/caveman/Code/flui-plugins/gcal-sync
+[submodule "plugins/nightlight-curve"]
+	path = plugins/nightlight-curve
+	url = /home/caveman/Code/flui-plugins/nightlight-curve
+[submodule "plugins/opacity-mode"]
+	path = plugins/opacity-mode
+	url = /home/caveman/Code/flui-plugins/opacity-mode
+[submodule "plugins/quote"]
+	path = plugins/quote
+	url = /home/caveman/Code/flui-plugins/quote
+[submodule "plugins/weather"]
+	path = plugins/weather
+	url = /home/caveman/Code/flui-plugins/weather

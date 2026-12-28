@@ -60,9 +60,16 @@ Singleton {
         ejectProc.running = true
     }
 
+    Connections {
+        target: SleepService
+        function onWokeUp() {
+            root.refresh()
+        }
+    }
+
     Timer {
         interval: root.pollInterval
-        running: true
+        running: !SleepService.sleeping
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refresh()

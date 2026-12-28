@@ -118,6 +118,8 @@ Item {
                 Image {
                     anchors.fill: parent
                     source: MediaService.artUrl
+                    sourceSize.width: 44
+                    sourceSize.height: 44
                     asynchronous: true
                     fillMode: Image.PreserveAspectCrop
                     visible: status === Image.Ready

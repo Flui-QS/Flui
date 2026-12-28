@@ -192,10 +192,10 @@ Singleton {
         root.retries += 1
 
         if (root.wantOn) {
-            var temp = root.currentTemp || (ConfigStore.nightLightTargetTemp || 4500)
+            var temp = String(Math.round(root.currentTemp || (ConfigStore.nightLightTargetTemp || 4500)))
             actProcess.command = root.backend === "gammastep"
-                ? ["bash", "-c", "pkill -9 gammastep 2>/dev/null; setsid --fork gammastep -m wayland -t " + temp + ":" + temp + " -l 0:0 >/dev/null 2>&1"]
-                : ["bash", "-c", "pkill hyprsunset 2>/dev/null; setsid --fork hyprsunset --temperature " + temp + " >/dev/null 2>&1"]
+                ? ["bash", "-c", 'pkill -9 gammastep 2>/dev/null; setsid --fork gammastep -m wayland -t "$1:$1" -l 0:0 >/dev/null 2>&1', "_", temp]
+                : ["bash", "-c", 'pkill hyprsunset 2>/dev/null; setsid --fork hyprsunset --temperature "$1" >/dev/null 2>&1', "_", temp]
         } else {
             actProcess.command = ["bash", "-c", root.killScript]
         }

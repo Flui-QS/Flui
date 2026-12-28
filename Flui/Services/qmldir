@@ -1,0 +1,8 @@
+module Flui.Services
+singleton FocusService 1.0 ../../services/FocusService.qml
+singleton MediaService 1.0 ../../services/MediaService.qml
+singleton PluginService 1.0 ../../services/PluginService.qml
+singleton PowerProfileService 1.0 ../../services/power/PowerProfileService.qml
+singleton PrivacyService 1.0 ../../services/PrivacyService.qml
+singleton SleepService 1.0 ../../services/SleepService.qml
+singleton StorageService 1.0 ../../services/StorageService.qml

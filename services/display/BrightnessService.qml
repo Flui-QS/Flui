@@ -6,6 +6,7 @@ import Quickshell.Io
 
 import "../../core"
 import "../../island"
+import ".."
 
 Singleton {
     id: root
@@ -122,10 +123,17 @@ Singleton {
     // scripts/brightness.sh -> StatusWatcher (which calls update()),
     // plus setProcess.onExited above. This 10s poll only catches
     // external changes (e.g. FN keys bypassing the script).
+    Connections {
+        target: SleepService
+        function onWokeUp() {
+            root.update()
+        }
+    }
+
     Timer {
         interval: 10000
         repeat: true
-        running: true
+        running: !SleepService.sleeping
 
         onTriggered: {
             root.update()

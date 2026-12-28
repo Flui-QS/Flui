@@ -120,15 +120,19 @@ rustPlatform.buildRustPackage {
     if [ "$1" = "ipc" ]; then
       shift
       if [ -f "$CONFIG_DIR/shell.qml" ]; then
+        export QML_IMPORT_PATH="$CONFIG_DIR''${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
         exec quickshell -p "$CONFIG_DIR" ipc call flui "$@"
       fi
+      export QML_IMPORT_PATH="@FLUI_SHARE@''${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
       exec quickshell -p "@FLUI_SHARE@" ipc call flui "$@"
     fi
 
     if [ -f "$CONFIG_DIR/shell.qml" ]; then
+      export QML_IMPORT_PATH="$CONFIG_DIR''${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
       exec quickshell -p "$CONFIG_DIR" "$@"
     fi
 
+    export QML_IMPORT_PATH="@FLUI_SHARE@''${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
     exec quickshell -p "@FLUI_SHARE@" "$@"
     EOF
 

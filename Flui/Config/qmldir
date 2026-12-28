@@ -1,0 +1,2 @@
+module Flui.Config
+singleton ConfigStore 1.0 ../../config/ConfigStore.qml

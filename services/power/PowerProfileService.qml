@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import ".."
 
 Singleton {
     id: root
@@ -61,9 +62,16 @@ Singleton {
         }
     }
 
+    Connections {
+        target: SleepService
+        function onWokeUp() {
+            root.update()
+        }
+    }
+
     Timer {
         interval: 3000
-        running: true
+        running: !SleepService.sleeping
         repeat: true
         triggeredOnStart: true
         onTriggered: root.update()

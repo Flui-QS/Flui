@@ -5,6 +5,7 @@ styles/themes/matugen/Theme.qml
 result
 result-*
 .direnv/
+.current_theme.backup
 
 
 # Added by cargo
