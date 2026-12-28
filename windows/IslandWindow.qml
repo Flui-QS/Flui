@@ -54,22 +54,26 @@ PanelWindow {
         right: true
     }
 
-    // Auto-hide and the notch overlay the desktop instead of reserving
-    // a gap, so windows never reflow. The pill and bar still reserve
-    // the usual 33px on their docked edge.
-    exclusiveZone: ThemeService.ready && !AutoHideService.enabled
-        && !root.notchLayout ? 33 : 0
+    // Auto-hide, the notch, and pill overlay float above the desktop
+    // instead of reserving a gap, so windows draw behind them without
+    // reflowing. Standard pill and bar still reserve 33px.
+    readonly property bool pillOverlayActive: IslandState.layoutIsPill && IslandState.pillOverlay
 
-    // Top renders under fullscreen windows; Overlay renders above
-    // them. Auto-hide and the notch sit over everything.
-    WlrLayershell.layer: AutoHideService.enabled || root.notchLayout
+    exclusiveZone: ThemeService.ready && !AutoHideService.enabled
+        && !root.notchLayout && !root.pillOverlayActive ? 33 : 0
+
+    // Top renders above normal windows and under fullscreen windows;
+    // Overlay renders above fullscreen windows too.
+    WlrLayershell.layer: AutoHideService.enabled
+        || root.notchLayout
+        || (root.pillOverlayActive && IslandState.pillOverlayFullscreen)
         ? WlrLayer.Overlay
         : WlrLayer.Top
 
-    // Auto-hide reserves no exclusive zone, so the revealed island
-    // sits a little further from the top edge; with the feature off
-    // keep the original 10px inset.
-    readonly property int revealedTop: AutoHideService.enabled ? 24 : 10
+    // Auto-hide and pill overlay reserve no exclusive zone, so the
+    // island sits a little further from the top edge; otherwise keep
+    // the original 10px inset.
+    readonly property int revealedTop: (AutoHideService.enabled || root.pillOverlayActive) ? 24 : 10
 
     // Tallest view is ControlCenterView (~610 with storage + the
     // system card). Keep the surface height fixed so island size

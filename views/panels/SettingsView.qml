@@ -216,8 +216,125 @@ FocusScope {
                 // Divider line (Bar only)
                 Rectangle { visible: IslandState.layoutIsBar; Layout.fillWidth: true; height: 1; color: Theme.border }
 
-                // 3. Autohide Toggle (Shared across all layouts)
+                // Pill Overlay Toggle (Pill Layout Only)
                 RowLayout {
+                    visible: IslandState.layoutIsPill
+                    Layout.fillWidth: true
+                    spacing: 10
+
+                    Text { text: "󰖲"; font.family: Theme.iconFont; font.pixelSize: 16; color: Theme.accent }
+
+                    Column {
+                        Layout.fillWidth: true
+                        spacing: 1
+
+                        Text {
+                            text: "Overlay"
+                            color: Theme.textPrimary
+                            font.pixelSize: 13
+                        }
+
+                        Text {
+                            text: "Float over windows without pushing them down"
+                            color: Theme.textMuted
+                            font.pixelSize: 10
+                        }
+                    }
+
+                    Rectangle {
+                        width: 44
+                        height: 24
+                        radius: 12
+                        color: IslandState.pillOverlay ? Theme.accent : Theme.buttonBackground
+
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: IslandState.pillOverlay ? parent.width - width - 3 : 3
+                            width: 18
+                            height: 18
+                            radius: 9
+                            color: IslandState.pillOverlay ? Theme.background : Theme.textPrimary
+                            Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                        }
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: IslandState.pillOverlay = !IslandState.pillOverlay }
+                    }
+                }
+
+                // Sub-option: Show Pill Overlay in Fullscreen (Pill + Overlay Only)
+                RowLayout {
+                    visible: IslandState.layoutIsPill && IslandState.pillOverlay
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 26
+                    spacing: 10
+
+                    Text {
+                        text: "Show in Fullscreen"
+                        color: Theme.textSecondary
+                        font.pixelSize: 12
+                        Layout.fillWidth: true
+                    }
+
+                    Rectangle {
+                        width: 40
+                        height: 22
+                        radius: 11
+                        color: IslandState.pillOverlayFullscreen ? Theme.accent : Theme.buttonBackground
+
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: IslandState.pillOverlayFullscreen ? parent.width - width - 3 : 3
+                            width: 16
+                            height: 16
+                            radius: 8
+                            color: IslandState.pillOverlayFullscreen ? Theme.background : Theme.textPrimary
+                            Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                        }
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: IslandState.pillOverlayFullscreen = !IslandState.pillOverlayFullscreen }
+                    }
+                }
+
+                // Sub-option: Autohide (Pill + Overlay Only; top-level for Bar/Notch below)
+                RowLayout {
+                    visible: IslandState.layoutIsPill && IslandState.pillOverlay
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 26
+                    spacing: 10
+
+                    Text {
+                        text: "Autohide"
+                        color: Theme.textSecondary
+                        font.pixelSize: 12
+                        Layout.fillWidth: true
+                    }
+
+                    Rectangle {
+                        width: 40
+                        height: 22
+                        radius: 11
+                        color: AutoHideService.enabled ? Theme.accent : Theme.buttonBackground
+
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: AutoHideService.enabled ? parent.width - width - 3 : 3
+                            width: 16
+                            height: 16
+                            radius: 8
+                            color: AutoHideService.enabled ? Theme.background : Theme.textPrimary
+                            Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                        }
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: AutoHideService.toggle() }
+                    }
+                }
+
+                // Divider line (Pill only)
+                Rectangle { visible: IslandState.layoutIsPill; Layout.fillWidth: true; height: 1; color: Theme.border }
+
+                // 3. Autohide Toggle (Bar & Notch; shown as Overlay sub-option in Pill)
+                RowLayout {
+                    visible: !IslandState.layoutIsPill
                     Layout.fillWidth: true
                     spacing: 10
 
@@ -245,8 +362,8 @@ FocusScope {
                 }
 
 
-                // Divider line
-                Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
+                // Divider line (Bar & Notch only; Pill divider sits above)
+                Rectangle { visible: !IslandState.layoutIsPill; Layout.fillWidth: true; height: 1; color: Theme.border }
 
                 // 5. Night Light Section Link / Quick Toggle
                 RowLayout {

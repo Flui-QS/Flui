@@ -91,18 +91,6 @@ Rectangle {
         }
     }
 
-    // Manual override indicator dot in top-right corner
-    Rectangle {
-        anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.margins: 7
-        width: 5
-        height: 5
-        radius: 2.5
-        visible: root.isOverridden
-        color: root.isOpaque ? Theme.background : Theme.accent
-    }
-
     HoverHandler { id: tileHover; cursorShape: Qt.PointingHandCursor }
     TapHandler { onTapped: root.toggleOverride() }
 

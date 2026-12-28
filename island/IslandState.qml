@@ -62,6 +62,24 @@ Singleton {
 
     readonly property bool layoutIsBar: layout === layoutBar || layout === layoutClusteredBar
     readonly property bool layoutIsClusteredBar: layout === layoutClusteredBar
+    readonly property bool layoutIsPill: layout === layoutPill
+
+    property bool pillOverlay: ConfigStore.pillOverlay
+    property bool pillOverlayFullscreen: ConfigStore.pillOverlayFullscreen
+
+    onPillOverlayChanged: {
+        if (ConfigStore.pillOverlay !== pillOverlay) {
+            ConfigStore.pillOverlay = pillOverlay
+            ConfigStore.save()
+        }
+    }
+
+    onPillOverlayFullscreenChanged: {
+        if (ConfigStore.pillOverlayFullscreen !== pillOverlayFullscreen) {
+            ConfigStore.pillOverlayFullscreen = pillOverlayFullscreen
+            ConfigStore.save()
+        }
+    }
 
     // Bar style: floating (margin around bar, rounded corners) or attached
     // (flush against screen edge, full width).

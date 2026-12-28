@@ -17,6 +17,8 @@ Singleton {
     property int barEdgePosition: 0 // 0 = Top, 1 = Bottom
     property bool barCompact: false
     property bool autoHideBar: false
+    property bool pillOverlay: false
+    property bool pillOverlayFullscreen: false
 
     // Control Center & Notification
     property bool dnd: false
@@ -63,6 +65,8 @@ Singleton {
             "barEdgePosition": root.barEdgePosition,
             "barCompact": root.barCompact,
             "autoHideBar": root.autoHideBar,
+            "pillOverlay": root.pillOverlay,
+            "pillOverlayFullscreen": root.pillOverlayFullscreen,
             "dnd": root.dnd,
             "nightLightSchedule": root.nightLightSchedule,
             "nightLightStart": root.nightLightStart,
@@ -104,6 +108,8 @@ Singleton {
         if (typeof json.barEdgePosition === "number") root.barEdgePosition = Math.max(0, Math.min(1, Math.round(json.barEdgePosition)))
         if (json.barCompact !== undefined) root.barCompact = !!json.barCompact
         if (json.autoHideBar !== undefined) root.autoHideBar = !!json.autoHideBar
+        if (json.pillOverlay !== undefined) root.pillOverlay = !!json.pillOverlay
+        if (json.pillOverlayFullscreen !== undefined) root.pillOverlayFullscreen = !!json.pillOverlayFullscreen
         if (json.dnd !== undefined) root.dnd = !!json.dnd
 
         if (json.nightLightSchedule !== undefined) root.nightLightSchedule = !!json.nightLightSchedule
