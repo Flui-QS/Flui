@@ -17,9 +17,12 @@ PanelWindow {
     id: root
 
     readonly property bool notchMode: IslandState.layout === IslandState.layoutNotch
+    readonly property bool pillOverlayFullscreen: IslandState.layoutIsPill
+        && IslandState.pillOverlay
+        && IslandState.pillOverlayFullscreen
     readonly property bool showStandaloneOsd: IslandState.dockBottom
         || AutoHideService.hidden
-        || (AutoHideService.fullscreenFocused && !notchMode)
+        || (AutoHideService.fullscreenFocused && !notchMode && !pillOverlayFullscreen)
 
     visible: ThemeService.ready && showStandaloneOsd
 
@@ -37,7 +40,7 @@ PanelWindow {
     // whole top strip click-through.
     mask: Region {}
 
-    readonly property int topInset: notchMode ? 0 : (AutoHideService.enabled ? 24 : 10)
+    readonly property int topInset: notchMode ? 0 : ((AutoHideService.enabled || (IslandState.layoutIsPill && IslandState.pillOverlay)) ? 24 : 10)
     implicitHeight: topInset + osdCapsule.height
 
     Rectangle {
