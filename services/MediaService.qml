@@ -25,11 +25,48 @@ Singleton {
     readonly property int playbackPlaying: 1
     readonly property int playbackPaused: 2
 
+    // Tracks the order in which players most recently started playing so the
+    // bar and pill always follow the latest active stream.
+    property var _wasPlaying: ({})
+    property var _lastPlayedSeq: ({})
+    property int _playSeq: 0
+
+    function _playerKey(p) {
+        if (!p) return ""
+        return p.dbusName || p.identity || String(p)
+    }
+
+    function _syncPlayOrder(players) {
+        if (!players) return
+        const nextWas = {}
+        const nextSeq = Object.assign({}, root._lastPlayedSeq)
+        for (let i = 0; i < players.length; ++i) {
+            const p = players[i]
+            if (!p) continue
+            const key = _playerKey(p)
+            const nowPlaying = p.playbackState === playbackPlaying
+            nextWas[key] = nowPlaying
+            if (nowPlaying && !root._wasPlaying[key]) {
+                root._playSeq += 1
+                nextSeq[key] = root._playSeq
+            }
+        }
+        // Drop entries for players that disappeared
+        for (const k in nextSeq) {
+            if (!(k in nextWas))
+                delete nextSeq[k]
+        }
+        root._wasPlaying = nextWas
+        root._lastPlayedSeq = nextSeq
+    }
+
     function activePlayers() {
         const players = Mpris.players.values
         const list = []
         if (!players || players.length === 0)
             return list
+
+        _syncPlayOrder(players)
 
         for (let i = 0; i < players.length; ++i) {
             const p = players[i]
@@ -49,8 +86,8 @@ Singleton {
             list.push(p)
         }
 
-        // Always put currently playing players first, then paused, then others
-        // with metadata, so index 1/N is the active playing source.
+        // Playing players first, then paused, then others with metadata;
+        // within each group, most recently played comes first.
         list.sort(function(a, b) {
             const rank = function(p) {
                 if (p.playbackState === playbackPlaying) return 0
@@ -60,6 +97,9 @@ Singleton {
             const ra = rank(a)
             const rb = rank(b)
             if (ra !== rb) return ra - rb
+            const sa = root._lastPlayedSeq[_playerKey(a)] || 0
+            const sb = root._lastPlayedSeq[_playerKey(b)] || 0
+            if (sa !== sb) return sb - sa
             const ha = ((a.trackTitle && a.trackTitle.length > 0) || (a.trackArtist && a.trackArtist.length > 0)) ? 0 : 1
             const hb = ((b.trackTitle && b.trackTitle.length > 0) || (b.trackArtist && b.trackArtist.length > 0)) ? 0 : 1
             if (ha !== hb) return ha - hb
@@ -73,39 +113,20 @@ Singleton {
         if (!list || list.length === 0)
             return null
 
-        // Respect manual player selection as long as that player is still active.
-        if (pinnedPlayer && list.indexOf(pinnedPlayer) !== -1)
-            return pinnedPlayer
+        const anyPlaying = list.some(function(p) {
+            return p.playbackState === playbackPlaying
+        })
 
-        let best = null
-        let bestScore = -1
-
-        for (let i = 0; i < list.length; ++i) {
-            const p = list[i]
-            const hasMeta = (p.trackTitle && p.trackTitle.length > 0) || (p.trackArtist && p.trackArtist.length > 0)
-            const isPlayingState = p.playbackState === playbackPlaying
-            const isPausedState = p.playbackState === playbackPaused
-
-            let score = 0
-            if (isPlayingState)
-                score += 100
-            else if (isPausedState)
-                score += 50
-
-            if (hasMeta)
-                score += 20
-            if (p.trackArtUrl && p.trackArtUrl.length > 0)
-                score += 5
-            if (p === player)
-                score += 1
-
-            if (score > bestScore) {
-                bestScore = score
-                best = p
-            }
+        // Keep manual pin while it is still playing, or while nothing else is playing.
+        // If the pinned player pauses and another stream is playing, fall through.
+        if (pinnedPlayer && list.indexOf(pinnedPlayer) !== -1) {
+            if (pinnedPlayer.playbackState === playbackPlaying || !anyPlaying)
+                return pinnedPlayer
+            pinnedPlayer = null
         }
 
-        return best
+        // list is already sorted: playing first, most recently played first.
+        return list[0]
     }
 
     function selectPlayerAt(index) {
